@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Toko_Sena</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Tambahan style khusus untuk halaman admin */
+        .admin-container {
+            min-height: 100vh;
+            background-color: #f5f7fa;
+        }
+        
+        .admin-sidebar {
+            background: linear-gradient(135deg, rgb(59, 130, 246), rgb(37, 99, 235));
+            box-shadow: 4px 0 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .admin-sidebar-link {
+            transition: all 0.2s ease;
+            border-radius: 8px;
+        }
+        
+        .admin-sidebar-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .admin-sidebar-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .admin-card {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+        
+        .admin-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .admin-stat-card {
+            background: linear-gradient(135deg, rgb(59, 130, 246), rgb(37, 99, 235));
+            color: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .admin-btn {
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .admin-btn-primary {
+            background: linear-gradient(135deg, rgb(59, 130, 246), rgb(37, 99, 235));
+            color: white;
+            border: none;
+        }
+        
+        .admin-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .admin-btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+        }
+        
+        .admin-btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+        }
+        
+        .admin-btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+        }
+        
+        .admin-btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        /* Product Card Styles */
+        .product-card {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .product-card .p-4:first-child {
+            background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card .p-4:first-child::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .product-card:hover .p-4:first-child::before {
+            opacity: 1;
+        }
+
+        .product-card img {
+            transition: transform 0.4s ease;
+        }
+
+        .product-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .product-card h3 {
+            color: #1f2937;
+            font-weight: 600;
+        }
+
+        .product-card .text-xs {
+            color: #6b7280;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .product-card .text-lg {
+            background: linear-gradient(90deg, rgb(59, 130, 246), rgb(37, 99, 235));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            backdrop-filter: blur(5px);
+        }
+
+        .modal .bg-white {
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid #e5e7eb;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, rgb(59, 130, 246), rgb(37, 99, 235));
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        /* Toast Notification */
+        @keyframes toast-in {
+            from {
+                transform: translateX(100%) scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .toast-notification {
+            background: linear-gradient(135deg, #1f2937, rgba(17, 24, 39, 0.9));
+            color: white;
+            border-radius: 50px;
+            padding: 12px 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: toast-in 0.5s ease-out forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toast-notification::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            width: 100%;
+            background: rgb(59, 130, 246);
+            animation: toast-progress 3s linear forwards;
+        }
+
+        @keyframes toast-progress {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container flex">
+        <!-- Sidebar -->
+        <div class="admin-sidebar w-64 min-h-screen p-4 text-white">
+            <div class="flex items-center mb-8">
+                <h1 class="text-2xl font-bold">Toko Mbah Sena</h1>
+            </div>
+            
+            <div class="mb-4">
+                <div class="flex items-center p-3 rounded-lg bg-white bg-opacity-20">
+                    <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center mr-3">
+                        <i class="fas fa-user text-blue-500"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold">Admin</p>
+                        <p class="text-xs opacity-80">mbahsena@gmail.com</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav>
+                <a href="#" class="admin-sidebar-link active flex items-center p-3 mb-2 text-white" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt mr-3"></i> Dashboard
+                </a>
+                <a href="#" class="admin-sidebar-link flex items-center p-3 mb-2 text-white" data-tab="products">
+                    <i class="fas fa-box mr-3"></i> Produk
+                </a>
+                <a href="#" class="admin-sidebar-link flex items-center p-3 mb-2 text-white" data-tab="add-product">
+                    <i class="fas fa-plus mr-3"></i> Tambah Produk
+                </a>
+                <a href="#" class="admin-sidebar-link flex items-center p-3 mb-2 text-white" data-tab="orders">
+                    <i class="fas fa-shopping-cart mr-3"></i> Pesanan
+                </a>
+                <a href="#" class="admin-sidebar-link flex items-center p-3 mb-2 text-white" data-tab="customers">
+                    <i class="fas fa-users mr-3"></i> Pelanggan
+                </a>
+                <a href="#" class="admin-sidebar-link flex items-center p-3 mb-2 text-white" data-tab="reports">
+                    <i class="fas fa-chart-line mr-3"></i> Laporan
+                </a>
+                <a href="#" class="admin-sidebar-link flex items-center p-3 mb-2 text-white" data-tab="settings">
+                    <i class="fas fa-cog mr-3"></i> Pengaturan
+                </a>
+            </nav>
+            
+            <div class="mt-auto pt-8">
+                <button id="logout-btn" class="admin-btn admin-btn-danger w-full py-2 px-4 flex items-center justify-center">
+                    <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 p-6">
+            <!-- Dashboard Tab -->
+            <div id="dashboard-tab" class="tab-content">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Dashboard Admin</h2>
+                    <p class="text-gray-600">Selamat datang di Toko Mbah Sena</p>
+                </div>
+                
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="admin-stat-card p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-semibold">Total Produk</h3>
+                            <i class="fas fa-box text-2xl opacity-80"></i>
+                        </div>
+                        <p class="text-3xl font-bold" id="total-products-count">0</p>
+                        <p class="text-sm opacity-80 mt-2">Produk tersedia</p>
+                    </div>
+                    
+                    <div class="admin-stat-card p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-semibold">Pesanan Baru</h3>
+                            <i class="fas fa-shopping-cart text-2xl opacity-80"></i>
+                        </div>
+                        <p class="text-3xl font-bold">12</p>
+                        <p class="text-sm opacity-80 mt-2">Menunggu konfirmasi</p>
+                    </div>
+                    
+                    <div class="admin-stat-card p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-semibold">Pelanggan</h3>
+                            <i class="fas fa-users text-2xl opacity-80"></i>
+                        </div>
+                        <p class="text-3xl font-bold">156</p>
+                        <p class="text-sm opacity-80 mt-2">+12 dari bulan lalu</p>
+                    </div>
+                    
+                    <div class="admin-stat-card p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-semibold">Pendapatan</h3>
+                            <i class="fas fa-dollar-sign text-2xl opacity-80"></i>
+                        </div>
+                        <p class="text-3xl font-bold">Rp 24.5jt</p>
+                        <p class="text-sm opacity-80 mt-2">+18% dari bulan lalu</p>
+                    </div>
+                </div>
+                
+                <!-- Recent Orders -->
+                <div class="admin-card p-6 mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Pesanan Terbaru</h3>
+                        <button class="admin-btn admin-btn-primary py-2 px-4 text-sm" onclick="switchTab('orders')">
+                            Lihat Semua
+                        </button>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left py-2 px-4 text-gray-600">ID Pesanan</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Pelanggan</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Tanggal</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Total</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Status</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Baris pesanan akan dimasukkan di sini oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="admin-card p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Aksi Cepat</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <button class="admin-btn admin-btn-primary py-3 px-4 flex items-center justify-center" onclick="switchTab('add-product')">
+                            <i class="fas fa-plus mr-2"></i> Tambah Produk
+                        </button>
+                        <button class="admin-btn admin-btn-primary py-3 px-4 flex items-center justify-center">
+                            <i class="fas fa-bullhorn mr-2"></i> Buat Promo
+                        </button>
+                        <button class="admin-btn admin-btn-primary py-3 px-4 flex items-center justify-center">
+                            <i class="fas fa-chart-bar mr-2"></i> Lihat Laporan
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Products Tab -->
+            <div id="products-tab" class="tab-content hidden">
+                <div class="mb-6 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Kelola Produk</h2>
+                        <p class="text-gray-600">Tambah, edit, atau hapus produk toko</p>
+                    </div>
+                    <button class="admin-btn admin-btn-primary py-2 px-4 flex items-center" onclick="switchTab('add-product')">
+                        <i class="fas fa-plus mr-2"></i> Tambah Produk Baru
+                    </button>
+                </div>
+                
+                <!-- Product Filters -->
+                <div class="admin-card p-4 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label for="search-product" class="block text-sm font-medium text-gray-700 mb-1">Cari Produk</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-search text-gray-400"></i>
+                                </div>
+                                <input type="text" id="search-product" class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="Nama produk">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="category-filter" class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
+                            <select id="category-filter" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Semua Kategori</option>
+                                <option value="electronics">Elektronik</option>
+                                <option value="clothing">Pakaian</option>
+                                <option value="food">Makanan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="status-filter" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                            <select id="status-filter" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Semua Status</option>
+                                <option value="active">Aktif</option>
+                                <option value="inactive">Tidak Aktif</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button class="admin-btn admin-btn-primary w-full py-2 px-4" onclick="filterProducts()">
+                                <i class="fas fa-filter mr-2"></i> Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product Grid -->
+                <div class="admin-card p-6">
+                    <!-- Section Title -->
+                    <div class="text-center mb-10">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">Produk Toko</h2>
+                        <p class="text-gray-600">Kelola semua produk toko</p>
+                    </div>
+
+                    <!-- Loader -->
+                    <div id="loader" class="text-center py-10">
+                        <i class="fas fa-spinner fa-spin text-4xl text-blue-500"></i>
+                        <p class="mt-2 text-gray-600">Memuat produk...</p>
+                    </div>
+
+                    <!-- Product Grid -->
+                    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        <!-- Kartu produk akan dimasukkan di sini oleh JavaScript -->
+                    </div>
+
+                    <!-- Error Message -->
+                    <div id="error-message" class="hidden text-center bg-red-100 text-red-700 p-4 rounded-lg">
+                        <p>Gagal memuat produk. Silakan coba lagi.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Add Product Tab -->
+            <div id="add-product-tab" class="tab-content hidden">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Tambah Produk Baru</h2>
+                    <p class="text-gray-600">Tambahkan produk baru ke toko</p>
+                </div>
+                
+                <div class="admin-card p-6">
+                    <form id="add-product-form" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Nama Produk</label>
+                                <input type="text" id="title" name="title" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="price" class="block text-sm font-medium text-gray-700 mb-1">Harga</label>
+                                <input type="number" id="price" name="price" step="0.01" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="category" class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
+                                <input type="text" id="category" name="category" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., electronics, jewelery">
+                            </div>
+                            <div>
+                                <label for="image" class="block text-sm font-medium text-gray-700 mb-1">URL Gambar</label>
+                                <input type="url" id="image" name="image" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="https://example.com/image.jpg">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
+                            <textarea id="description" name="description" rows="4" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                        </div>
+                        <div id="form-feedback" class="text-sm"></div>
+                        <button type="submit" id="submit-btn" class="admin-btn admin-btn-primary w-full py-3 rounded-md font-semibold flex items-center justify-center">
+                            <span id="submit-text">Tambah Produk</span>
+                            <i id="submit-spinner" class="fas fa-spinner fa-spin hidden ml-2"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Orders Tab -->
+            <div id="orders-tab" class="tab-content hidden">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Kelola Pesanan</h2>
+                    <p class="text-gray-600">Lihat dan kelola semua pesanan pelanggan</p>
+                </div>
+                
+                <div class="admin-card p-6">
+                    <!-- Order Filters -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <div>
+                            <label for="search-order" class="block text-sm font-medium text-gray-700 mb-1">Cari Pesanan</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-search text-gray-400"></i>
+                                </div>
+                                <input type="text" id="search-order" class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="ID pesanan atau nama">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="date-filter" class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
+                            <input type="date" id="date-filter" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="order-status-filter" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                            <select id="order-status-filter" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Semua Status</option>
+                                <option value="pending">Menunggu</option>
+                                <option value="confirmed">Dikonfirmasi</option>
+                                <option value="shipped">Dikirim</option>
+                                <option value="delivered">Terkirim</option>
+                                <option value="cancelled">Dibatalkan</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button class="admin-btn admin-btn-primary w-full py-2 px-4">
+                                <i class="fas fa-filter mr-2"></i> Filter
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Orders Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left py-2 px-4 text-gray-600">ID Pesanan</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Pelanggan</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Tanggal</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Total</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Status</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-table-body">
+                                <!-- Baris pesanan akan dimasukkan di sini oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Customers Tab -->
+            <div id="customers-tab" class="tab-content hidden">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Kelola Pelanggan</h2>
+                    <p class="text-gray-600">Lihat dan kelola data pelanggan</p>
+                </div>
+                
+                <div class="admin-card p-6">
+                    <!-- Customer Filters -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div>
+                            <label for="search-customer" class="block text-sm font-medium text-gray-700 mb-1">Cari Pelanggan</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-search text-gray-400"></i>
+                                </div>
+                                <input type="text" id="search-customer" class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="Nama atau email">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="customer-type" class="block text-sm font-medium text-gray-700 mb-1">Tipe Pelanggan</label>
+                            <select id="customer-type" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Semua Tipe</option>
+                                <option value="new">Pelanggan Baru</option>
+                                <option value="regular">Pelanggan Reguler</option>
+                                <option value="vip">Pelanggan VIP</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button class="admin-btn admin-btn-primary w-full py-2 px-4">
+                                <i class="fas fa-filter mr-2"></i> Filter
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Customers Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left py-2 px-4 text-gray-600">ID</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Nama</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Email</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Telepon</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Tanggal Bergabung</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Status</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b hover:bg-gray-50">
+                                    <td class="py-3 px-4">#001</td>
+                                    <td class="py-3 px-4">Budi Santoso</td>
+                                    <td class="py-3 px-4">budi@example.com</td>
+                                    <td class="py-3 px-4">08123456789</td>
+                                    <td class="py-3 px-4">01/01/2023</td>
+                                    <td class="py-3 px-4">
+                                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Aktif</span>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <button class="text-blue-500 hover:text-blue-800 mr-2">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-blue-600 hover:text-blue-800 mr-2">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-800">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50">
+                                    <td class="py-3 px-4">#002</td>
+                                    <td class="py-3 px-4">Siti Nurhaliza</td>
+                                    <td class="py-3 px-4">siti@example.com</td>
+                                    <td class="py-3 px-4">08234567890</td>
+                                    <td class="py-3 px-4">15/02/2023</td>
+                                    <td class="py-3 px-4">
+                                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Aktif</span>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <button class="text-blue-500 hover:text-blue-800 mr-2">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-blue-600 hover:text-blue-800 mr-2">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-800">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50">
+                                    <td class="py-3 px-4">#003</td>
+                                    <td class="py-3 px-4">Ahmad Fauzi</td>
+                                    <td class="py-3 px-4">ahmad@example.com</td>
+                                    <td class="py-3 px-4">08345678901</td>
+                                    <td class="py-3 px-4">20/03/2023</td>
+                                    <td class="py-3 px-4">
+                                        <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">Tidak Aktif</span>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <button class="text-blue-500 hover:text-blue-800 mr-2">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-blue-600 hover:text-blue-800 mr-2">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-800">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reports Tab -->
+            <div id="reports-tab" class="tab-content hidden">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Laporan Penjualan</h2>
+                    <p class="text-gray-600">Analisis dan laporan penjualan toko</p>
+                </div>
+                
+                <!-- Report Filters -->
+                <div class="admin-card p-4 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label for="report-type" class="block text-sm font-medium text-gray-700 mb-1">Tipe Laporan</label>
+                            <select id="report-type" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option value="sales">Laporan Penjualan</option>
+                                <option value="products">Laporan Produk</option>
+                                <option value="customers">Laporan Pelanggan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="report-period" class="block text-sm font-medium text-gray-700 mb-1">Periode</label>
+                            <select id="report-period" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option value="daily">Harian</option>
+                                <option value="weekly">Mingguan</option>
+                                <option value="monthly">Bulanan</option>
+                                <option value="yearly">Tahunan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="start-date" class="block text-sm font-medium text-gray-700 mb-1">Tanggal Mulai</label>
+                            <input type="date" id="start-date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="end-date" class="block text-sm font-medium text-gray-700 mb-1">Tanggal Selesai</label>
+                            <input type="date" id="end-date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button class="admin-btn admin-btn-primary py-2 px-4 mr-2">
+                            <i class="fas fa-chart-bar mr-2"></i> Tampilkan Laporan
+                        </button>
+                        <button class="admin-btn admin-btn-primary py-2 px-4">
+                            <i class="fas fa-download mr-2"></i> Unduh Laporan
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Report Content -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="admin-card p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Grafik Penjualan</h3>
+                        <div class="h-64 flex items-center justify-center bg-gray-100 rounded-lg">
+                            <i class="fas fa-chart-line text-4xl text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div class="admin-card p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Produk Terlaris</h3>
+                        <div class="h-64 flex items-center justify-center bg-gray-100 rounded-lg">
+                            <i class="fas fa-chart-pie text-4xl text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sales Summary Table -->
+                <div class="admin-card p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Ringkasan Penjualan</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left py-2 px-4 text-gray-600">Periode</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Total Pesanan</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Total Penjualan</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Rata-rata Pesanan</th>
+                                    <th class="text-left py-2 px-4 text-gray-600">Pertumbuhan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b hover:bg-gray-50">
+                                    <td class="py-3 px-4">Januari 2023</td>
+                                    <td class="py-3 px-4">120</td>
+                                    <td class="py-3 px-4">Rp 15.500.000</td>
+                                    <td class="py-3 px-4">Rp 129.167</td>
+                                    <td class="py-3 px-4">
+                                        <span class="text-green-600">+12%</span>
+                                    </td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50">
+                                    <td class="py-3 px-4">Februari 2023</td>
+                                    <td class="py-3 px-4">135</td>
+                                    <td class="py-3 px-4">Rp 18.200.000</td>
+                                    <td class="py-3 px-4">Rp 134.815</td>
+                                    <td class="py-3 px-4">
+                                        <span class="text-green-600">+17%</span>
+                                    </td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50">
+                                    <td class="py-3 px-4">Maret 2023</td>
+                                    <td class="py-3 px-4">142</td>
+                                    <td class="py-3 px-4">Rp 20.100.000</td>
+                                    <td class="py-3 px-4">Rp 141.549</td>
+                                    <td class="py-3 px-4">
+                                        <span class="text-green-600">+10%</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Settings Tab -->
+            <div id="settings-tab" class="tab-content hidden">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Pengaturan</h2>
+                    <p class="text-gray-600">Kelola pengaturan toko dan akun admin</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Store Settings -->
+                    <div class="admin-card p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Pengaturan Toko</h3>
+                        <form class="space-y-4">
+                            <div>
+                                <label for="store-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Toko</label>
+                                <input type="text" id="store-name" value="Toko_Sena" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="store-email" class="block text-sm font-medium text-gray-700 mb-1">Email Toko</label>
+                                <input type="email" id="store-email" value="info@tokosena.com" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="store-phone" class="block text-sm font-medium text-gray-700 mb-1">Telepon Toko</label>
+                                <input type="tel" id="store-phone" value="+62 821 3147 2205" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="store-address" class="block text-sm font-medium text-gray-700 mb-1">Alamat Toko</label>
+                                <textarea id="store-address" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">Jl. Contoh No. 123, Jakarta, Indonesia</textarea>
+                            </div>
+                            <button type="submit" class="admin-btn admin-btn-primary w-full py-2 px-4">
+                                <i class="fas fa-save mr-2"></i> Simpan Pengaturan
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Admin Account Settings -->
+                    <div class="admin-card p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Pengaturan Akun Admin</h3>
+                        <form class="space-y-4">
+                            <div>
+                                <label for="admin-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Admin</label>
+                                <input type="text" id="admin-name" value="Admin" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="admin-email" class="block text-sm font-medium text-gray-700 mb-1">Email Admin</label>
+                                <input type="email" id="admin-email" value="admin@tokosena.com" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="current-password" class="block text-sm font-medium text-gray-700 mb-1">Password Saat Ini</label>
+                                <input type="password" id="current-password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="new-password" class="block text-sm font-medium text-gray-700 mb-1">Password Baru</label>
+                                <input type="password" id="new-password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="confirm-password" class="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Password Baru</label>
+                                <input type="password" id="confirm-password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <button type="submit" class="admin-btn admin-btn-primary w-full py-2 px-4">
+                                <i class="fas fa-save mr-2"></i> Simpan Pengaturan
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Product Modal -->
+    <div id="editProductModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="modal-header p-4 sm:p-6 flex justify-between items-center">
+                <h3 class="text-xl font-semibold text-white">Edit Produk</h3>
+                <button id="closeEditModalBtn" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times fa-lg"></i>
+                </button>
+            </div>
+            <!-- Modal Body -->
+            <div class="p-4 sm:p-6">
+                <form id="edit-product-form" class="space-y-4">
+                    <input type="hidden" id="edit-product-id" name="id">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="edit-title" class="block text-sm font-medium text-gray-700 mb-1">Nama Produk</label>
+                            <input type="text" id="edit-title" name="title" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="edit-price" class="block text-sm font-medium text-gray-700 mb-1">Harga</label>
+                            <input type="number" id="edit-price" name="price" step="0.01" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="edit-category" class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
+                            <input type="text" id="edit-category" name="category" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="edit-image" class="block text-sm font-medium text-gray-700 mb-1">URL Gambar</label>
+                            <input type="url" id="edit-image" name="image" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="edit-description" class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
+                        <textarea id="edit-description" name="description" rows="4" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                    </div>
+                    <div id="edit-form-feedback" class="text-sm"></div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" id="cancel-edit-btn" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md font-medium hover:bg-gray-300 transition-colors">
+                            Batal
+                        </button>
+                        <button type="submit" id="update-product-btn" class="admin-btn admin-btn-primary px-4 py-2 rounded-md font-medium flex items-center">
+                            <span id="update-text">Update Produk</span>
+                            <i id="update-spinner" class="fas fa-spinner fa-spin hidden ml-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteConfirmModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md">
+            <div class="modal-header p-4 sm:p-6">
+                <h3 class="text-xl font-semibold text-white">Konfirmasi Hapus</h3>
+            </div>
+            <div class="p-4 sm:p-6">
+                <p class="text-gray-700 mb-6">Apakah Anda yakin ingin menghapus produk ini? Tindakan ini tidak dapat dibatalkan.</p>
+                <div class="flex justify-end space-x-3">
+                    <button id="cancel-delete-btn" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md font-medium hover:bg-gray-300 transition-colors">
+                        Batal
+                    </button>
+                    <button id="confirm-delete-btn" class="admin-btn admin-btn-danger px-4 py-2 rounded-md font-medium flex items-center">
+                        <span>Hapus</span>
+                        <i id="delete-spinner" class="fas fa-spinner fa-spin hidden ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50"></div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Elemen DOM ---
+            const productGrid = document.getElementById('product-grid');
+            const loader = document.getElementById('loader');
+            const errorMessage = document.getElementById('error-message');
+            const totalProductsCount = document.getElementById('total-products-count');
+            
+            // Elemen Modal Edit Produk
+            const editProductModal = document.getElementById('editProductModal');
+            const closeEditModalBtn = document.getElementById('closeEditModalBtn');
+            const cancelEditBtn = document.getElementById('cancel-edit-btn');
+            const editProductForm = document.getElementById('edit-product-form');
+            const editProductId = document.getElementById('edit-product-id');
+            const editTitle = document.getElementById('edit-title');
+            const editPrice = document.getElementById('edit-price');
+            const editCategory = document.getElementById('edit-category');
+            const editImage = document.getElementById('edit-image');
+            const editDescription = document.getElementById('edit-description');
+            const editFormFeedback = document.getElementById('edit-form-feedback');
+            const updateProductBtn = document.getElementById('update-product-btn');
+            const updateText = document.getElementById('update-text');
+            const updateSpinner = document.getElementById('update-spinner');
+            
+            // Elemen Modal Hapus Produk
+            const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+            const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+            const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+            const deleteSpinner = document.getElementById('delete-spinner');
+            
+            // Elemen Form Tambah Produk
+            const addProductForm = document.getElementById('add-product-form');
+            const formFeedback = document.getElementById('form-feedback');
+            const submitBtn = document.getElementById('submit-btn');
+            const submitText = document.getElementById('submit-text');
+            const submitSpinner = document.getElementById('submit-spinner');
+            
+            // Elemen Sidebar
+            const sidebarLinks = document.querySelectorAll('.admin-sidebar-link');
+            const logoutBtn = document.getElementById('logout-btn');
+            
+            const toastContainer = document.getElementById('toast-container');
+            
+            // --- State ---
+            let products = [];
+            let currentEditProductId = null;
+            let currentDeleteProductId = null;
+            const API_URL = 'https://fakestoreapi.com/products';
+
+            // --- Functions ---
+
+            /**
+             * Mengambil produk dari Fake Store API
+             */
+            async function fetchProducts() {
+                loader.style.display = 'block';
+                productGrid.innerHTML = '';
+                errorMessage.classList.add('hidden');
+                try {
+                    const response = await fetch(API_URL);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    products = await response.json();
+                    displayProducts(products);
+                    updateTotalProductsCount();
+                } catch (error) {
+                    console.error("Gagal mengambil produk:", error);
+                    errorMessage.classList.remove('hidden');
+                } finally {
+                    loader.style.display = 'none';
+                }
+            }
+
+            /**
+             * Menampilkan produk di dalam grid
+             * @param {Array} productsToDisplay - Array objek produk
+             */
+            function displayProducts(productsToDisplay) {
+                productGrid.innerHTML = ''; // Bersihkan produk sebelumnya
+                productsToDisplay.forEach(product => {
+                    const productCard = document.createElement('div');
+                    productCard.className = 'product-card bg-white rounded-lg shadow-sm overflow-hidden flex flex-col cursor-pointer';
+                    productCard.dataset.productId = product.id;
+
+                    productCard.innerHTML = `
+                        <div class="p-4 bg-white h-48 flex items-center justify-center">
+                            <img src="${product.image}" alt="${product.title}" class="max-h-full max-w-full object-contain">
+                        </div>
+                        <div class="p-4 border-t border-gray-200 flex flex-col flex-grow">
+                            <span class="text-xs text-gray-500 capitalize">${product.category}</span>
+                            <h3 class="text-md font-semibold text-gray-800 mt-1 flex-grow">${product.title.substring(0, 40)}...</h3>
+                            <div class="mt-4 flex justify-between items-center">
+                                <p class="text-lg font-bold text-blue-500">Rp ${Math.round(product.price * 15000).toLocaleString('id-ID')}</p>
+                            </div>
+                            <div class="mt-4 flex justify-between">
+                                <button class="edit-product-btn admin-btn admin-btn-primary py-1 px-3 text-sm" data-product-id="${product.id}">
+                                    <i class="fas fa-edit mr-1"></i> Edit
+                                </button>
+                                <button class="delete-product-btn admin-btn admin-btn-danger py-1 px-3 text-sm" data-product-id="${product.id}">
+                                    <i class="fas fa-trash mr-1"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    productGrid.appendChild(productCard);
+                });
+            }
+            
+            /**
+             * Memperbarui jumlah total produk
+             */
+            function updateTotalProductsCount() {
+                totalProductsCount.textContent = products.length;
+            }
+            
+            /**
+             * Menampilkan modal edit produk
+             * @param {number} productId - ID produk yang akan diedit
+             */
+            function showEditProductModal(productId) {
+                const product = products.find(p => p.id == productId);
+                if (!product) return;
+
+                editProductId.value = product.id;
+                editTitle.value = product.title;
+                editPrice.value = product.price;
+                editCategory.value = product.category;
+                editImage.value = product.image;
+                editDescription.value = product.description;
+                
+                editFormFeedback.textContent = '';
+                editFormFeedback.classList.remove('text-red-500', 'text-green-500');
+                
+                editProductModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                
+                currentEditProductId = productId;
+            }
+
+            /**
+             * Menyembunyikan modal edit produk
+             */
+            function hideEditProductModal() {
+                editProductModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+                currentEditProductId = null;
+            }
+
+            /**
+             * Menampilkan modal konfirmasi hapus produk
+             * @param {number} productId - ID produk yang akan dihapus
+             */
+            function showDeleteConfirmModal(productId) {
+                deleteConfirmModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                
+                currentDeleteProductId = productId;
+            }
+
+            /**
+             * Menyembunyikan modal konfirmasi hapus produk
+             */
+            function hideDeleteConfirmModal() {
+                deleteConfirmModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+                currentDeleteProductId = null;
+            }
+
+            /**
+             * Menampilkan notifikasi toast
+             * @param {string} message - Pesan yang akan ditampilkan
+             * @param {string} type - Jenis notifikasi (success, error, info)
+             */
+            function showToast(message, type = 'success') {
+                const toast = document.createElement('div');
+                toast.className = 'toast-notification';
+                
+                // Set background color based on type
+                if (type === 'success') {
+                    toast.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                } else if (type === 'error') {
+                    toast.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+                } else {
+                    toast.style.background = 'linear-gradient(135deg, #1f2937, rgba(17, 24, 39, 0.9))';
+                }
+                
+                toast.textContent = message;
+                toastContainer.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }
+
+            /**
+             * Mengupdate produk
+             * @param {number} productId - ID produk yang akan diupdate
+             * @param {Object} productData - Data produk yang akan diupdate
+             */
+            async function updateProduct(productId, productData) {
+                updateText.textContent = 'Memperbarui...';
+                updateSpinner.classList.remove('hidden');
+                updateProductBtn.disabled = true;
+                
+                try {
+                    // Simulate API call
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    
+                    // Update product in local array
+                    const productIndex = products.findIndex(p => p.id == productId);
+                    if (productIndex !== -1) {
+                        products[productIndex] = { ...products[productIndex], ...productData };
+                        displayProducts(products);
+                        hideEditProductModal();
+                        showToast('Produk berhasil diperbarui!', 'success');
+                    }
+                } catch (error) {
+                    console.error("Gagal memperbarui produk:", error);
+                    editFormFeedback.textContent = 'Gagal memperbarui produk. Silakan coba lagi.';
+                    editFormFeedback.classList.add('text-red-500');
+                } finally {
+                    updateText.textContent = 'Update Produk';
+                    updateSpinner.classList.add('hidden');
+                    updateProductBtn.disabled = false;
+                }
+            }
+
+            /**
+             * Menghapus produk
+             * @param {number} productId - ID produk yang akan dihapus
+             */
+            async function deleteProduct(productId) {
+                deleteSpinner.classList.remove('hidden');
+                confirmDeleteBtn.disabled = true;
+                
+                try {
+                    // Simulate API call
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    
+                    // Remove product from local array
+                    products = products.filter(p => p.id != productId);
+                    displayProducts(products);
+                    updateTotalProductsCount();
+                    hideDeleteConfirmModal();
+                    showToast('Produk berhasil dihapus!', 'success');
+                } catch (error) {
+                    console.error("Gagal menghapus produk:", error);
+                    showToast('Gagal menghapus produk. Silakan coba lagi.', 'error');
+                } finally {
+                    deleteSpinner.classList.add('hidden');
+                    confirmDeleteBtn.disabled = false;
+                }
+            }
+
+            /**
+             * Menambah produk baru
+             * @param {Object} productData - Data produk yang akan ditambahkan
+             */
+            async function addProduct(productData) {
+                submitText.textContent = 'Menambahkan...';
+                submitSpinner.classList.remove('hidden');
+                submitBtn.disabled = true;
+                
+                try {
+                    // Simulate API call
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    
+                    // Add product to local array
+                    const newProduct = {
+                        id: products.length + 1, // Generate a temporary ID
+                        ...productData
+                    };
+                    products.push(newProduct);
+                    displayProducts(products);
+                    updateTotalProductsCount();
+                    
+                    // Reset form
+                    addProductForm.reset();
+                    formFeedback.textContent = '';
+                    formFeedback.classList.remove('text-red-500', 'text-green-500');
+                    
+                    // Switch to products tab
+                    switchTab('products');
+                    showToast('Produk berhasil ditambahkan!', 'success');
+                } catch (error) {
+                    console.error("Gagal menambah produk:", error);
+                    formFeedback.textContent = 'Gagal menambah produk. Silakan coba lagi.';
+                    formFeedback.classList.add('text-red-500');
+                } finally {
+                    submitText.textContent = 'Tambah Produk';
+                    submitSpinner.classList.add('hidden');
+                    submitBtn.disabled = false;
+                }
+            }
+
+            /**
+             * Fungsi untuk berpindah tab
+             * @param {string} tabName - Nama tab yang akan ditampilkan
+             */
+            function switchTab(tabName) {
+                // Sembunyikan semua tab
+                const tabContents = document.querySelectorAll('.tab-content');
+                tabContents.forEach(tab => {
+                    tab.classList.add('hidden');
+                });
+                
+                // Tampilkan tab yang dipilih
+                const selectedTab = document.getElementById(`${tabName}-tab`);
+                if (selectedTab) {
+                    selectedTab.classList.remove('hidden');
+                }
+                
+                // Update active state pada sidebar
+                sidebarLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.dataset.tab === tabName) {
+                        link.classList.add('active');
+                    }
+                });
+                
+                // Jika tab produk, muat produk
+                if (tabName === 'products' && products.length === 0) {
+                    fetchProducts();
+                }
+
+                // JIKA TAB PESANAN, MUAT PESANAN DARI LOCALSTORAGE
+                if (tabName === 'orders') {
+                    loadAndDisplayOrders();
+                }
+            }
+
+            /**
+             * MEMUAT DAN MENAMPILKAN PESANAN DARI LOCALSTORAGE
+             */
+            function loadAndDisplayOrders() {
+                const ordersTableBody = document.getElementById('orders-table-body');
+                const orders = JSON.parse(localStorage.getItem('orders')) || [];
+
+                // Kosongkan tabel terlebih dahulu
+                ordersTableBody.innerHTML = '';
+
+                if (orders.length === 0) {
+                    ordersTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-gray-500">Belum ada pesanan baru.</td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                // Tampilkan setiap pesanan dalam baris tabel
+                orders.forEach(order => {
+                    const orderRow = document.createElement('tr');
+                    orderRow.className = 'border-b hover:bg-gray-50';
+                    
+                    // Format tanggal
+                    const orderDate = new Date(order.date).toLocaleDateString('id-ID');
+                    
+                    // Tentukan kelas badge status
+                    let statusBadgeClass = 'bg-yellow-100 text-yellow-800'; // Default: Menunggu
+                    if (order.status === 'Dikonfirmasi') statusBadgeClass = 'bg-blue-100 text-blue-800';
+                    if (order.status === 'Dikirim') statusBadgeClass = 'bg-green-100 text-green-800';
+                    if (order.status === 'Selesai' || order.status === 'Terkirim') statusBadgeClass = 'bg-indigo-100 text-indigo-800';
+                    if (order.status === 'Dibatalkan') statusBadgeClass = 'bg-red-100 text-red-800';
+
+                    orderRow.innerHTML = `
+                        <td class="py-3 px-4">${order.id}</td>
+                        <td class="py-3 px-4">${order.customerInfo.name}</td>
+                        <td class="py-3 px-4">${orderDate}</td>
+                        <td class="py-3 px-4">Rp ${order.total.toLocaleString('id-ID')}</td>
+                        <td class="py-3 px-4">
+                            <span class="${statusBadgeClass} text-xs px-2 py-1 rounded-full">${order.status}</span>
+                        </td>
+                        <td class="py-3 px-4">
+                            <button class="text-blue-500 hover:text-blue-800 mr-2">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="text-green-600 hover:text-green-800 mr-2">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="text-red-600 hover:text-red-800">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </td>
+                    `;
+                    ordersTableBody.appendChild(orderRow);
+                });
+            }
+
+
+            // --- Event Listeners ---
+
+            // Event untuk sidebar navigation
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const tabName = link.dataset.tab;
+                    switchTab(tabName);
+                });
+            });
+
+            // Event untuk logout
+            logoutBtn.addEventListener('click', () => {
+                if (confirm('Apakah Anda yakin ingin logout?')) {
+                    localStorage.removeItem('adminLoggedIn');
+                    window.location.href = 'admin-login.html';
+                }
+            });
+
+            // Event untuk edit product form
+            editProductForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const productData = {
+                    title: editTitle.value,
+                    price: parseFloat(editPrice.value),
+                    category: editCategory.value,
+                    image: editImage.value,
+                    description: editDescription.value
+                };
+                
+                updateProduct(currentEditProductId, productData);
+            });
+
+            // Event untuk add product form
+            addProductForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const productData = {
+                    title: document.getElementById('title').value,
+                    price: parseFloat(document.getElementById('price').value),
+                    category: document.getElementById('category').value,
+                    image: document.getElementById('image').value,
+                    description: document.getElementById('description').value
+                };
+                
+                addProduct(productData);
+            });
+
+            // Event untuk tombol edit dan hapus produk
+            productGrid.addEventListener('click', (e) => {
+                const editBtn = e.target.closest('.edit-product-btn');
+                if (editBtn) {
+                    const productId = editBtn.dataset.productId;
+                    showEditProductModal(productId);
+                    return;
+                }
+
+                const deleteBtn = e.target.closest('.delete-product-btn');
+                if (deleteBtn) {
+                    const productId = deleteBtn.dataset.productId;
+                    showDeleteConfirmModal(productId);
+                    return;
+                }
+            });
+            
+            // Event untuk modal edit produk
+            closeEditModalBtn.addEventListener('click', hideEditProductModal);
+            cancelEditBtn.addEventListener('click', hideEditProductModal);
+            editProductModal.addEventListener('click', (e) => {
+                if (e.target === editProductModal) {
+                    hideEditProductModal();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !editProductModal.classList.contains('hidden')) {
+                    hideEditProductModal();
+                }
+            });
+
+            // Event untuk modal hapus produk
+            cancelDeleteBtn.addEventListener('click', hideDeleteConfirmModal);
+            confirmDeleteBtn.addEventListener('click', () => {
+                deleteProduct(currentDeleteProductId);
+            });
+            deleteConfirmModal.addEventListener('click', (e) => {
+                if (e.target === deleteConfirmModal) {
+                    hideDeleteConfirmModal();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !deleteConfirmModal.classList.contains('hidden')) {
+                    hideDeleteConfirmModal();
+                }
+            });
+
+            // --- Pemuatan Awal ---
+            
+            // Check if admin is logged in
+            const loginInfo = JSON.parse(localStorage.getItem('adminLoggedIn'));
+            
+            if (!loginInfo) {
+                // Redirect to login page if not logged in
+                window.location.href = 'admin-login.html';
+                return;
+            }
+            
+            // Load products when products tab is first opened
+            // Products will be loaded when tab is clicked
+        });
+        
+        // Fungsi global untuk switchTab
+        function switchTab(tabName) {
+            // Sembunyikan semua tab
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Tampilkan tab yang dipilih
+            const selectedTab = document.getElementById(`${tabName}-tab`);
+            if (selectedTab) {
+                selectedTab.classList.remove('hidden');
+            }
+            
+            // Update active state pada sidebar
+            const sidebarLinks = document.querySelectorAll('.admin-sidebar-link');
+            sidebarLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.tab === tabName) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Jika tab produk, muat produk
+            if (tabName === 'products') {
+                const event = new CustomEvent('productsTabOpened');
+                document.dispatchEvent(event);
+            }
+        }
+        
+        // Event listener untuk tab produk
+        document.addEventListener('productsTabOpened', () => {
+            // Load products if not already loaded
+            const productGrid = document.getElementById('product-grid');
+            if (productGrid && productGrid.children.length === 0) {
+                fetchProducts();
+            }
+        });
+    </script>
+</body>
+</html>
